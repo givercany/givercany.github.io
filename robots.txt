@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /mc-homepage/practice/
 
 Sitemap: https://givercany.github.io/sitemap.xml
