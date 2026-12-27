@@ -1605,7 +1605,8 @@ w('long')?[PI.order,'답이 길어져요','짧게 끊어 말하기','wrset','lon
 [PJ.bolt,'꼬리질문이 무서워요','세 번 넘어 보기','gopen','boss']]},
 /* 지금 딱 하나: 지난번 고칠 점 → 아직 안 해 본 것 */
 prLast=()=>{const f=P.focus;if(!f||!FIXL[f.k])return null;const L=Object.keys(P.qs||{}).filter(q=>P.qs[q].k===f.k).sort((a,b)=>P.qs[b].d<P.qs[a].d?-1:1);return L.length?{q:L[0],k:f.k}:null},
-prRec=()=>{const t=P.stats,wx=wkOf(P.wr&&P.wr.k),l=prLast();
+prRec=()=>{const t=P.stats,wx=wkOf(P.wr&&P.wr.k),l=prLast(),z=T.rz;
+if(z)return{s:'talk',sm:'아까 하던 연습',t:'이어서 해 봐요',p:z.m==='draw'?`‘${esc(qShort(z.q))}’`:z.m==='mock'?'진짜 면접처럼 해 보던 중이었어요.':'곤란한 질문에 답하던 중이었어요.',b:z.m==='draw'?nBtn('prq',esc(z.q),'하던 질문 말하기'):nBtn('pmode',z.m,'다시 하기'),x:'<button class="link" data-a="rzx">다른 연습 하기</button>'};
 if(wx&&P.wr.l!==today())return{s:'worry',sm:'지금 내 고민',t:`‘${esc(wx.t)}’`,p:'1분이면 돼요. 세 가지만 따라 해요.',b:nBtn('wkgo','','이 고민 연습하기'),x:'<button class="link" data-a="go" data-v="wr">다른 고민 고르기</button>'};
 if(!t.draw&&!t.day)return{s:'talk',sm:'처음이라면 이것부터',t:'질문 하나에 답해 봐요',p:'1분이면 돼요. 틀려도 괜찮아요. 고칠 점을 하나만 알려 줘요.',b:nBtn('pmode','draw','시작하기')};
 if(l)return{s:'lead',sm:'지난번 고칠 점 · '+FIXL[l.k][0],t:'이것만 바꿔서<br>다시 말해요',p:`${esc(FIXL[l.k][1])} · ‘${esc(qShort(l.q))}’`,b:nBtn('prq',esc(l.q),'같은 질문 다시 말하기'),x:'<button class="link" data-a="pmode" data-v="draw">새 질문으로 하기</button>'};
@@ -2442,7 +2443,7 @@ let HI=0,HM=0,HQ=0;try{HM=HI=history.state&&history.state.i||0}catch(e){}
 function hpush(){if(HI<HM)return;try{while(HM<4){history.pushState({i:HM+1},'');HI=++HM}}catch(e){}}
 hpush();
 function byeOff(){const b=$('#bye');if(b)b.remove();return !!b}
-function byeOn(){const d=document.createElement('div');d.id='bye';d.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="byt"><b id="byt">오늘은 여기까지 할까요?</b><p>지금까지 한 것은 모두 저장됐어요.</p><button class="btn">계속하기</button><button class="link">나가기</button></div>';document.body.appendChild(d);const [y,n]=d.querySelectorAll('button');y.onclick=byeOff;d.onclick=e=>{if(e.target===d)byeOff()};n.onclick=()=>{byeOff();HQ=1;try{history.go(-HI-1)}catch(e){}setTimeout(()=>{HQ=0;try{window.close()}catch(e){}toast('이제 이 창을 닫으면 돼요')},700)};y.focus()}
+function byeOn(){const d=document.createElement('div');d.id='bye';d.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="byt"><b id="byt">오늘은 여기까지 할까요?</b><p>지금까지 한 것은 모두 저장됐어요.</p><button class="btn">계속하기</button><button class="link">나가기</button></div>';document.body.appendChild(d);const [y,n]=d.querySelectorAll('button');y.onclick=byeOff;d.onclick=e=>{if(e.target===d)byeOff()};n.onclick=()=>{byeOff();HQ=1;try{const w=CW;CW=null;if(w)w.destroy()}catch(e){}try{history.go(-HI-1)}catch(e){}setTimeout(()=>{HQ=0;cwOn();try{window.close()}catch(e){}toast('이제 이 창을 닫으면 돼요')},700)};y.focus()}
 const goH=()=>go(isTab(T.view)?'home':T.tb||'home','back');
 function backStep(){const v=T.view,r=T.sp;if(!okCode()||v==='home'||(v==='start'&&!P.track))return false;
 if(v==='game'){A.gquit();return true}if(v==='live'){A.lvquit();return true}
@@ -2459,16 +2460,24 @@ document.addEventListener('click',e=>{if(e.isTrusted&&!HQ)hpush()},true);
 document.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Enter'&&!HQ)hpush()},true);
 /* 꺼졌다 다시 열려도 하던 곳에서 이어 가요 */
 const AT=KEY+'-at',RSV={list:1,note:1,me:1,exm:1,build:1,self:1,kw:1,memo:1,prac:1,psy:1,pat:1,hub:1,lib:1,dday:1,fixd:1,place:1,cope:1,posture:1};
-function mark(){const v=T.view,b=T.b,x={t:Date.now(),v};if(v==='me')x.m=T.me;if(v==='kw')x.w=T.kwid;if(v==='place')x.pl=T.pl;if(['build','exm','self','memo'].includes(v)&&b){x.b={};['id','v','k','done','final','free','s2','e2','q','sf','si','fx','mo','more'].forEach(k=>{if(b[k]!==undefined)x.b[k]=b[k]});if(b.a2&&b.final){x.b.done=true;x.b.k=0;x.b.v=Object.assign({},b.v);if(!b.v.re2)['wh2','wt2'].forEach(k=>delete x.b.v[k])}}P.at=x;try{localStorage.setItem(AT,JSON.stringify(x))}catch(e){}}
-function resume(){let a=P.at;try{const l=JSON.parse(localStorage.getItem(AT)||'null');if(l&&(!a||l.t>a.t))a=l}catch(e){}if(!a||!okCode()||!P.track||!RSV[a.v]||Date.now()-a.t>30*60e3)return false;if(['build','exm','self','memo'].includes(a.v)){if(!a.b||!qOf(a.b.id))return false;T.b=Object.assign({v:{},k:0,done:false,final:'',w:false,ret:false,free:false},a.b);if(a.v==='build'&&!T.b.done&&!bqs(T.b.id,T.b.v)[T.b.k])T.b.k=0}if(a.v==='hub'&&!P.pl)return false;if(a.v==='kw'){if(!P.ans[a.w])return false;T.kwid=a.w}if(a.v==='me')T.me=a.m||0;if(a.v==='place')T.pl=a.pl||null;T.view=a.v;return true}
-window.addEventListener('popstate',e=>{HI=e.state&&e.state.i||0;if(HQ||HI>=HM)return;if(!gdOff()&&!byeOff()&&!backStep())byeOn();try{history.go(HM-HI)}catch(e){}});
+const RNV={say:1,breath:1,wait:1,act:1,line:1,read:1,check:1,nocam:1};
+function mark(){const v=T.view,b=T.b,x={t:Date.now(),v};if(RNV[v]&&T.run){const s=T.run.steps.find(z=>z.t==='say');x.rn={m:T.run.mode,q:s&&s.q||''}}if(v==='me')x.m=T.me;if(v==='kw')x.w=T.kwid;if(v==='place')x.pl=T.pl;if(['build','exm','self','memo'].includes(v)&&b){x.b={};['id','v','k','done','final','free','s2','e2','q','sf','si','fx','mo','more'].forEach(k=>{if(b[k]!==undefined)x.b[k]=b[k]});if(b.a2&&b.final){x.b.done=true;x.b.k=0;x.b.v=Object.assign({},b.v);if(!b.v.re2)['wh2','wt2'].forEach(k=>delete x.b.v[k])}}P.at=x;try{localStorage.setItem(AT,JSON.stringify(x))}catch(e){}}
+function resume(){let a=P.at;try{const l=JSON.parse(localStorage.getItem(AT)||'null');if(l&&(!a||l.t>a.t))a=l}catch(e){}if(!a||!okCode()||!P.track||Date.now()-a.t>30*60e3)return false;
+/* 연습하다 꺼졌으면 하던 연습을 맨 위에 다시 놓아요 */
+if(RNV[a.v]&&a.rn){const n=a.rn;if(n.m==='place'&&P.pl){T.view='hub';return true}if(n.m==='draw'&&n.q||n.m==='press'||n.m==='mock'){T.rz={m:n.m,q:String(n.q||'')};T.view=T.tb='prac';return true}return false}
+if(!RSV[a.v])return false;if(['build','exm','self','memo'].includes(a.v)){if(!a.b||!qOf(a.b.id))return false;T.b=Object.assign({v:{},k:0,done:false,final:'',w:false,ret:false,free:false},a.b);if(a.v==='build'&&!T.b.done&&!bqs(T.b.id,T.b.v)[T.b.k])T.b.k=0}if(a.v==='hub'&&!P.pl)return false;if(a.v==='kw'){if(!P.ans[a.w])return false;T.kwid=a.w}if(a.v==='me')T.me=a.m||0;if(a.v==='place')T.pl=a.pl||null;T.view=a.v;return true}
+const onBack=()=>{try{if(!gdOff()&&!byeOff()&&!backStep())byeOn()}catch(e){try{go('home','back')}catch(z){}}};
+window.addEventListener('popstate',e=>{HI=e.state&&e.state.i||0;if(HQ||HI>=HM)return;onBack();try{history.go(HM-HI)}catch(e){}});
+/* 안드로이드 크롬은 화면을 한 번도 안 눌렀을 때 뒤로가기를 누르면 깔아 둔 자리를 건너뛰고 꺼져요. 그래서 뒤로가기를 먼저 받는 문을 하나 더 둬요 */
+let CW=null;function cwOn(){if(CW||HQ||!/Android/i.test(navigator.userAgent)||!window.CloseWatcher)return;try{const w=CW=new CloseWatcher();w.onclose=()=>{if(CW===w)CW=null;if(HQ)return;onBack();cwOn()}}catch(e){CW=null}}
+cwOn();document.addEventListener('visibilitychange',()=>{if(!document.hidden)cwOn()});window.addEventListener('pageshow',()=>{HQ=0;cwOn()});
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),280)},2000)}
 
 /* ---------- 연습 진행 ---------- */
 function freeClips(){CLIPS.forEach(u=>URL.revokeObjectURL(u));CLIPS=[];if(T.file){URL.revokeObjectURL(T.file);T.file=null}}
 /* 모의면접과 맞춤 면접은 늘 숨 고르기부터, 늘 촬영해요 */
 const MUST={mock:1,place:1},mustCam=()=>!!(T.run&&MUST[T.run.mode]);
-function startRun(mode,steps){freeClips();if(earOn())earLoad();if(MUST[mode]){CAM.bad=false;Promise.resolve().then(()=>{if(mustCam()&&camWant())camOn()})}if(P.breathDay!==today()||MUST[mode]||mode==='calm')steps.unshift({t:'breath'});steps.forEach(x=>{if(x.t==='say'&&x.my)x.min=fit(x.my,x.min)});T.run={mode,steps,i:0,res:[]};T.chk={};T.ci=0;T.aifb=null;T.typed='';showStep()}
+function startRun(mode,steps){freeClips();if(earOn())earLoad();if(MUST[mode]){CAM.bad=false;Promise.resolve().then(()=>{if(mustCam()&&camWant())camOn()})}if(P.breathDay!==today()||MUST[mode]||mode==='calm')steps.unshift({t:'breath'});steps.forEach(x=>{if(x.t==='say'&&x.my)x.min=fit(x.my,x.min)});T.rz=null;T.run={mode,steps,i:0,res:[]};T.chk={};T.ci=0;T.aifb=null;T.typed='';showStep()}
 /* 질문 듣기 → 바로 말하기: 누르지 않아도 이어져요 */
 /* 카메라가 안 켜지는 곳에서는 한 번만 물어요 */
 let NC='';try{NC=sessionStorage.getItem('nc')||''}catch(e){}
@@ -2614,7 +2623,7 @@ trok:v=>{T.tn.ok=+v;if(+v)sfx('ok');render();window.scrollTo(0,0)},trre:()=>{con
 trw:v=>{T.tn.w=[v];render()},trwn:()=>{const n=T.tn,t=trOf(n.n);n.w=t.inp.map((_,i)=>{const e=$('#trw'+i);return e?e.value.trim():''});if(n.w.some(x=>!x)){toast('빈칸을 하나씩 채워 주세요');return}n.wo=1;go('tn','fwd')},trw8:v=>{const n=T.tn;n.wh=v;if(v){trP().todo={n:n.n,w:v,d:today()};save()}trLog();n.s=7;go('tn','fwd')},trtb:v=>{T.tn.tb=+v;const L=trP().l;if(L.length)L[L.length-1].tb=+v;save();render()},
 trlk:()=>{const l=trOf(T.tn.n).l;if(l[0]==='ls'){T.lk=l[1];T.li=0;return go('lk','fwd')}if(l[0]==='play')return A.gopen(l[1]);if(l[0]==='build')return openBuild(core()[1].id);if(A[l[1]])return A[l[1]]('');go(l[1],'fwd')},
 trpl:v=>{const n=T.tn,x=[n.a,n.b,n.c][+v],o=n.pl===+v;trOff();if(o)return render();n.pl=+v;render();const end=()=>{if(T.tn===n&&n.pl===+v){n.pl=undefined;if(T.view==='tn')render()}};if(x.au){const L=x.au.reduce((k,z)=>k+z.length,0)/16000;auPlay(x,0,0,L);setTimeout(end,L*1000+300)}else{const a=new Audio(x.clip);a.id='trau';a.onended=end;a.play().catch(end);n.ael=a}},
-prq:v=>startDraw(v,myFor(v)),qsx:()=>{T.qs='';render();const e=$('#qs');if(e)e.focus()},pra:()=>{setTimeout(()=>{const d=$('.pra');T.pa=d&&d.open?1:0},0)},bqg:v=>{T.bq=+v;T.bqa=undefined;const y=window.scrollY;render();window.scrollTo(0,y)},bqm:()=>{T.bqa=T.bq||0;const y=window.scrollY;render();window.scrollTo(0,y)},qadd:()=>{const t=String(T.qs||'').trim();if(t.length<4)return;addCustom([/[?.]$/.test(t)?t:t+'?']);T.qs='';A.qopen(P.custom[P.custom.length-1])},
+prq:v=>startDraw(v,myFor(v)),rzx:()=>{T.rz=null;render();window.scrollTo(0,0)},qsx:()=>{T.qs='';render();const e=$('#qs');if(e)e.focus()},pra:()=>{setTimeout(()=>{const d=$('.pra');T.pa=d&&d.open?1:0},0)},bqg:v=>{T.bq=+v;T.bqa=undefined;const y=window.scrollY;render();window.scrollTo(0,y)},bqm:()=>{T.bqa=T.bq||0;const y=window.scrollY;render();window.scrollTo(0,y)},qadd:()=>{const t=String(T.qs||'').trim();if(t.length<4)return;addCustom([/[?.]$/.test(t)?t:t+'?']);T.qs='';A.qopen(P.custom[P.custom.length-1])},
 prf:v=>{T.pf=v;T.pa=1;const y=window.scrollY;render();window.scrollTo(0,y)},qopen:v=>{T.qp=v;T.qe=0;T.qh=0;go('qp','fwd')},qhd:()=>{T.qh=T.qh?0:1;const y=window.scrollY;render();window.scrollTo(0,y)},qex:()=>{T.qe=(T.qe||0)+1;const y=window.scrollY;render();window.scrollTo(0,y)},sxgo:v=>{T.sx=v;go('sx','fwd')},
 lsgo:v=>{T.lq=T.view==='qp'?1:0;T.lk=v;T.li=0;T.lp=undefined;T.lc=undefined;go('lk','fwd')},
 lkn:()=>{const x=lsOf(T.lk),n=x.s.length;T.li=(T.li||0)+1;T.lp=undefined;if(T.li>n){const q=x.s.find(z=>z.sv);if(q)lsP().s[x.k]=lkP(x,q).join(' ');lsP().d[x.k]=today();okDay('수업 · '+x.t);save();sfx('end')}go('lk','fwd');wkRun()},
