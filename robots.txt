@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://givercany.github.io/sitemap.xml
+Sitemap: https://givercany.github.io/baeuda-speech/home/sitemap.xml
